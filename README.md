@@ -3,10 +3,11 @@
 The landing page for the Android game in `../bounce-court`: what it is, how
 it plays, the stage formations and brick kinds, the eleven perks, the twelve
 power-ups, the eleven themes and thirteen medals, plus
-the privacy policy and `app-ads.txt` that Play Console and AdMob need before
-the app is live. The Google Play badge links to the listing. The owner
-publishes the site when the game is published (or about to be), so the
-page reads as a released game: no "coming soon".
+the privacy policy, the terms and conditions, and the `app-ads.txt` that
+Play Console and AdMob need before the app is live. The Google Play badge
+links to the listing. The owner publishes the site when the game is
+published (or about to be), so the page reads as a released game: no
+"coming soon".
 
 Plain static files, no build step, no third-party requests (the font is
 served from here). Bubble Pop's palette and the game's pixel font.
@@ -15,6 +16,8 @@ served from here). Bubble Pop's palette and the game's pixel font.
 index.html            home: hero, how it plays, stages, perks, power-ups, themes, medals, about
 privacy/index.html    privacy policy in effect, served at /privacy/ (link this URL in Play Console)
 privacy/<date>.html   earlier versions, named by the date they took effect (noindex)
+terms/index.html      terms and conditions in effect, served at /terms/ (give this URL to the stores)
+terms/<date>.html     earlier versions of the terms, named the same way (noindex)
 404.html              not-found page (noindex)
 style.css             one stylesheet for every page
 img/shots/            screenshots from the real game (tools/build-art.sh)
@@ -30,6 +33,7 @@ tools/build-art.sh    rebuilds every image above from the game
 tools/og-card.html    source of img/social.png
 tools/mobile-check.mjs  the pre-deploy phone check (playbook §11)
 tools/policy.mjs      privacy policy versions, and a consistency check
+tools/terms.mjs       terms and conditions versions, and a consistency check
 app-ads.txt           AdMob authorised-seller line (same eiilo publisher as the other games)
 robots.txt, sitemap.xml (with image entries), CNAME, .nojekyll
 ```
@@ -72,6 +76,9 @@ Re-scrape the card in Facebook's Sharing Debugger after deploy.
 - The privacy policy is effective 25 October 2026 (first version). It
   covers premium-theme purchases through Google Play; keep it and the Data
   safety form in line.
+- The terms and conditions still hold four placeholders to fill in
+  (see "Terms and conditions" below); `node tools/terms.mjs check` fails
+  until they are.
 - Mobile check before every deploy (below).
 
 ## Changing the privacy policy
@@ -100,6 +107,47 @@ inside `<p class="kicker">`, and `<tbody data-versions>` with one
 `<tr data-current>` row. Adapted from the Mood Dude site's `policy.mjs`
 (which handles several policies under `/privacy/<name>/`).
 
+## Terms and conditions
+
+The game's terms (licence, ads, in-app purchases and refunds, the legal
+guarantee, French law) are kept like the privacy policy:
+
+```
+terms/index.html      the version in effect, at /terms/
+terms/<date>.html     each earlier version, named by the date it took effect
+                      (noindex, no canonical or og:url, an "old version" notice)
+```
+
+Never edit a live version in place. Start a new version:
+
+```sh
+node tools/terms.mjs list                                       # effective date and past versions
+node tools/terms.mjs new bounce-court 2026-12-01 "What changed" # archive and bump
+node tools/terms.mjs check                                      # run before every deploy
+```
+
+`new` archives the current page as `terms/<old date>.html`, moves
+`terms/index.html` to the new date with a new row on top of its "Changes
+and past versions" table, and bumps the `/terms/` lastmod in `sitemap.xml`.
+Then edit `terms/index.html` with the new wording and run `check`. The tool
+relies on three markers in the page; keep them when editing:
+`<time class="effective" datetime="…">`, the `<!-- archived-notice -->`
+comment right after the effective-date line, and `<tbody data-versions>`
+with one `<tr data-current>` row. `bounce-court` is the only key in
+`TERMS` at the top of `tools/terms.mjs`; there is no hub page (`HUB = null`).
+
+Give `https://bounce-court.com/terms/` to Play Console (and any trader
+declaration), next to the privacy policy URL.
+
+**Before going live**: fill the four placeholders in `terms/index.html`,
+`[[TRADER_NAME]]`, `[[TRADER_ADDRESS]]`, `[[TRADER_REGISTRATION]]` (Who we
+are) and `[[CONSUMER_MEDIATOR]]` (The law and disputes), with the same
+trader details declared to Google Play. `check` fails until they are
+filled. The effective date (14 November 2026) may be moved by hand to the
+real first-publication date, in the `<time class="effective">` (both the
+`datetime` and the text), the table's current row and the sitemap's
+lastmod, as long as no archived version exists yet.
+
 ## Mobile check
 
 Every page at 320, 390 and 412 px with touch emulation: fails on sideways
@@ -116,6 +164,7 @@ node tools/mobile-check.mjs http://localhost:8000 /tmp/bc-mobile
 
 Look at the screenshots too: a crushed table column (one letter per line)
 passes the numbers. Also: `node tools/policy.mjs check`,
+`node tools/terms.mjs check`,
 `xmllint --noout sitemap.xml`, and run the home page through Google's
 Rich Results Test after deploy (the JSON-LD game entry).
 
@@ -175,4 +224,5 @@ redirects `www.bounce-court.com` to the apex.
   `https://bounce-court.com` (AdMob only checks
   `https://bounce-court.com/app-ads.txt`, at the root) and the privacy
   policy to `https://bounce-court.com/privacy/`; use the same URL in AdMob
-  and keep the Data safety form in line with the policy.
+  and keep the Data safety form in line with the policy. Give
+  `https://bounce-court.com/terms/` wherever the terms are asked for.
