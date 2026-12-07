@@ -14,7 +14,7 @@ served from here). Bubble Pop's palette and the game's pixel font.
 
 ```
 index.html            home: hero, how it plays, stages, perks, power-ups, themes, medals, about
-privacy/index.html    privacy policy in effect, served at /privacy/ (link this URL in Play Console)
+privacy/index.html    privacy policy in effect, served at /privacy/ (link this URL in Play Console and App Store Connect)
 privacy/<date>.html   earlier versions, named by the date they took effect (noindex)
 terms/index.html      terms and conditions in effect, served at /terms/ (give this URL to the stores)
 terms/<date>.html     earlier versions of the terms, named the same way (noindex)
@@ -73,9 +73,12 @@ Re-scrape the card in Facebook's Sharing Debugger after deploy.
   DNS below. If the domain changes, update `CNAME`, every canonical /
   `og:url` / JSON-LD URL, `robots.txt` and `sitemap.xml`, plus the game's
   RELEASE.md and listing.
-- The privacy policy is effective 25 October 2026 (first version). It
-  covers premium-theme purchases through Google Play; keep it and the Data
-  safety form in line.
+- The privacy policy is effective 8 December 2026 (second version; the
+  first, from 25 October 2026, is archived as `privacy/2026-10-25.html`).
+  It covers the Android and the iPhone/iPad app (1.1.0), premium-theme
+  purchases through Google Play and the App Store, and Game Center; keep it,
+  the Data safety form and the App Store App Privacy answers in line. Deploy
+  it before the iOS build goes to App Review.
 - The terms and conditions still hold four placeholders to fill in
   (see "Terms and conditions" below); `node tools/terms.mjs check` fails
   until they are.
